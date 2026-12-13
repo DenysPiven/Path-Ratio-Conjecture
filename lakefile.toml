@@ -1,0 +1,9 @@
+name = "path-ratio"
+defaultTargets = ["PathRatio"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "PathRatio"

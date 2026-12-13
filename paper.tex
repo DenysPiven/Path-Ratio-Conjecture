@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\usepackage{alltt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Dmin}{D_{\min}}
+\newcommand{\Dmax}{D_{\max}}
+
+\title{The path maximizes $\Dmax/\Dmin$ among trees:\\ a formally verified proof}
+\author{Denys Piven}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ferrer-i-Cancho, G\'omez-Rodr\'iguez and Esteban conjectured that, among all trees on
+$n$ vertices, the path has the largest ratio between the maximum and the minimum sum of
+edge lengths over linear arrangements, and that it is the only tree with that ratio.
+This note writes out a short elementary proof, reports a formalization in Lean~4 with Mathlib that the proof checker accepts, and
+reports an exhaustive computation over all trees with at most $16$ vertices.
+\end{abstract}
+
+\section{Statement}
+
+Let $T$ be a tree on $n \ge 2$ vertices. A \emph{linear arrangement} is a bijection
+$\pi$ from the vertices to $\{1,\dots,n\}$. The \emph{length} of an edge $uv$ is
+$|\pi(u)-\pi(v)|$, and $D(T,\pi)$ is the sum of the lengths of all edges. Write
+$\Dmin(T)$ and $\Dmax(T)$ for the smallest and largest value of $D(T,\pi)$ over all
+$n!$ arrangements, and
+\[
+  \Gamma(T) = \frac{\Dmax(T)}{\Dmin(T)} .
+\]
+For the path $P_n$ one has $\Dmin(P_n) = n-1$ and
+$\Dmax(P_n) = \lfloor n^2/2 \rfloor - 1$ \cite[eq.~(7)]{FGE}.
+In \cite[Section~7, after eq.~(40)]{FGE} the authors conjecture that
+$\Gamma(T) \le \Gamma(P_n)$ for every tree $T$ on $n$ vertices, and that the path is
+the only maximum. They verified this for $n \le 11$ and noted that it holds for bistars.
+
+\begin{theorem}\label{thm:main}
+For every tree $T$ on $n \ge 2$ vertices,
+\[
+  \Gamma(T) \;\le\; \frac{\lfloor n^2/2 \rfloor - 1}{n-1} ,
+\]
+with equality if and only if $T$ is a path.
+\end{theorem}
+
+\paragraph{Origin of the argument.}
+The idea of the proof below is not original to this note. It circulated online in
+December 2026 as an unrefereed two-page sketch, with a request for someone to check it.
+This note is that check: a line-by-line reading, the Lean formalization of
+Section~\ref{sec:lean}, and the computations of Section~\ref{sec:comp}. The proof of
+Lemma~\ref{lem:lower} is arranged differently from the sketch because the version
+given here was easier to formalize.
+
+\section{Proof}
+
+Fix a tree $T$ on $n \ge 2$ vertices with $L$ leaves, and let $d_v$ be the degree of
+$v$. Since $T$ has $n-1$ edges, $\sum_v (d_v - 2) = -2$, and therefore
+\begin{equation}\label{eq:leaves}
+  \sum_{v \,:\, d_v \ge 3} (d_v - 2) \;=\; L - 2 .
+\end{equation}
+In particular $L \ge 2$, and $L = 2$ exactly when no vertex has degree at least $3$,
+that is, when $T$ is a path.
+
+\begin{lemma}[lower bound]\label{lem:lower}
+For every arrangement $\sigma$, \; $D(T,\sigma) \ge (n-1) + (L-2)$.
+\end{lemma}
+
+\begin{proof}
+An edge of length $\ell$ passes strictly over $\ell - 1$ positions. Hence
+\[
+  D(T,\sigma) = (n-1) + \sum_{j=1}^{n} J_j ,
+\]
+where $J_j$ is the number of edges $uv$ with $\sigma(u) < j < \sigma(v)$.
+We claim that $J_j \ge 1$ whenever $1 < j < n$ and the vertex $w$ at position $j$ is a
+leaf. The sets $A$ and $B$ of vertices placed before and after $j$ are both non-empty.
+As $T$ is connected, some edge joins $A$ to its complement and some edge joins $B$ to
+its complement. If no edge passes over $j$, the first edge joins $A$ to $w$ and the
+second joins $w$ to $B$, so $w$ has two neighbours, a contradiction. At most two leaves
+are at positions $1$ and $n$, so at least $L-2$ positions have $J_j \ge 1$.
+\end{proof}
+
+\begin{lemma}[upper bound]\label{lem:upper}
+Let $M = \lfloor n^2/2 \rfloor - 1$ and $R = (n-1)/2$. For every arrangement $\pi$,
+\; $D(T,\pi) \le M + (L-2)R$.
+\end{lemma}
+
+\begin{proof}
+Let $c = (n+1)/2$ and $r_i = |i - c|$, so that $0 \le r_i \le R$. By the triangle
+inequality an edge between positions $i$ and $j$ has length at most $r_i + r_j$.
+Summing over the edges and writing $r_v$ for $r_{\pi(v)}$,
+\[
+  D(T,\pi) \;\le\; \sum_v d_v r_v
+  \;=\; 2\sum_{i=1}^{n} r_i \;+\; \sum_{v \,:\, d_v \ge 3} (d_v-2)\, r_v \;-\; \sum_{v \,:\, d_v = 1} r_v .
+\]
+A direct computation gives $2\sum_i r_i = \lfloor n^2/2 \rfloor$. The middle sum is at
+most $(L-2)R$ by \eqref{eq:leaves}. For the last sum, two distinct positions $i \ne j$
+satisfy $r_i + r_j \ge |i-j| \ge 1$, and there are at least two leaves, so it is at
+least $1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By the two lemmas,
+\[
+  \Gamma(T) \;\le\; \frac{M + (L-2)\,R}{(n-1) + (L-2)} ,
+\]
+which is the mediant of $M/(n-1)$ and $R/1$ with weights $1$ and $L-2$. Now
+$2M \ge n^2 - 3$ and $(n-1)^2 = n^2 - 2n + 1$, so $(n-1)^2 < 2M$ for $n \ge 3$, that is,
+$R < M/(n-1)$. Hence $\Gamma(T) \le M/(n-1)$, and the inequality is strict when
+$L \ge 3$. When $L = 2$ the tree is the path, for which $\Gamma = M/(n-1)$ by
+\cite[eq.~(7)]{FGE}. (For $n = 2$ the only tree is the path.)
+\end{proof}
+
+\section{Formalization}\label{sec:lean}
+
+The file \texttt{PathRatio.lean} in the repository \cite{repo} proves the following
+with Lean~4 (v4.37.0-rc2) and Mathlib (commit \texttt{7569ed00f9}). Trees, degrees and
+edge sets are Mathlib's (\texttt{SimpleGraph}, \texttt{IsTree}); the definitions of
+edge length and of $D$ are ours. Positions run over $0,\dots,n-1$.
+
+{\small
+\begin{alltt}
+theorem tree_ratio_le (hT : G.IsTree) (\(\pi\) \(\sigma\) : V \(\simeq\) Fin (Fintype.card V)) :
+    (Fintype.card V - 1) * D G \(\pi\) \(\le\) (Fintype.card V * Fintype.card V / 2 - 1) * D G \(\sigma\)
+
+theorem tree_ratio_lt (hT : G.IsTree) (h3 : \(\exists\) v, 3 \(\le\) G.degree v)
+    (\(\pi\) \(\sigma\) : V \(\simeq\) Fin (Fintype.card V)) :
+    (Fintype.card V - 1) * D G \(\pi\) < (Fintype.card V * Fintype.card V / 2 - 1) * D G \(\sigma\)
+\end{alltt}}
+
+Quantifying over two arbitrary arrangements $\pi$ and $\sigma$ is the same as
+comparing $\Dmax$ with $\Dmin$, and avoids division. Both theorems depend only on the
+three standard axioms (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}).
+
+Two facts used in Theorem~\ref{thm:main} are \emph{not} formalized: that the path
+attains the bound \cite[eq.~(7)]{FGE}, and that a tree without a vertex of degree at
+least $3$ is a path. The proof checker guarantees the proofs; whether the Lean
+statements match the conjecture is for the reader to judge, and the definitions are
+ten lines long.
+
+\section{Computations}\label{sec:comp}
+
+Independently of the proof, $\Dmin$ and $\Dmax$ were computed exactly, by dynamic
+programming over vertex subsets, for all $32\,507$ trees with $3 \le n \le 16$ and all
+$994$ connected graphs with $3 \le n \le 7$. The programs are in the repository
+\cite{repo}. The outcome:
+\begin{itemize}
+\item Theorem~\ref{thm:main} holds in every case, and so do Lemmas~\ref{lem:lower}
+  and~\ref{lem:upper} for every tree.
+\item For $5 \le n \le 16$ the second largest ratio among trees is
+  $\frac{n+1}{2} - \frac{3}{n}$. It is attained exactly by the trees made of three
+  paths with $1$, $a$ and $b$ edges joined at a common endpoint, where $a + b = n-2$
+  and, for even $n$, both $a$ and $b$ are even. The sketch claims this for all $n$.
+\end{itemize}
+
+\begin{remark}
+The sketch also extends the theorem to connected graphs with cycles, by
+choosing a spanning tree that contains all edges of length one in a minimum
+arrangement, and proves the description of the second largest ratio for all $n$. I
+read the first argument and found no error, and both statements agree with the
+computations above, but neither is formalized here.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{FGE} R.~Ferrer-i-Cancho, C.~G\'omez-Rodr\'iguez and J.~L.~Esteban,
+  \emph{Bounds of the sum of edge lengths in linear arrangements of trees},
+  J.\ Stat.\ Mech.\ (2021) 023403.
+  \href{https://arxiv.org/abs/2006.14069}{arXiv:2006.14069}.
+\bibitem{repo} D.~Piven, \emph{Path-Ratio-Conjecture}, Lean source and programs.
+  \url{https://github.com/DenysPiven/Path-Ratio-Conjecture}.
+\end{thebibliography}
+
+\end{document}

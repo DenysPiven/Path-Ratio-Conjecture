@@ -1,0 +1,5 @@
+.lake/
+check/la
+*.aux
+*.log
+*.out
