@@ -1,4 +1,4 @@
-name = "path-ratio"
+name = "PathRatio"
 defaultTargets = ["PathRatio"]
 
 [[require]]

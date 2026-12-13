@@ -378,4 +378,99 @@ theorem tree_ratio_lt (hT : G.IsTree) (h3 : ∃ v, 3 ≤ G.degree v)
   zify [show 1 ≤ Fintype.card V by omega, hk1]
   exact combine_strict _ _ _ _ _ (by exact_mod_cast hn) (by exact_mod_cast hk) hx1 hup hlow
 
+/-! ## Second place: trees that are not paths -/
+
+/-- Three distinct positions have radii summing to at least `5/2` (`n` even) or `2` (`n` odd). -/
+lemma five_le_rad_add (π : V ≃ Fin (Fintype.card V)) {a b c : V}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    5 ≤ rad (Fintype.card V) (π a) + rad (Fintype.card V) (π b) + rad (Fintype.card V) (π c)
+      + ((Fintype.card V % 2 : ℕ) : ℤ) := by
+  have h1 : (π a : ℕ) ≠ π b := fun h => hab (pos_eq π h)
+  have h2 : (π a : ℕ) ≠ π c := fun h => hac (pos_eq π h)
+  have h3 : (π b : ℕ) ≠ π c := fun h => hbc (pos_eq π h)
+  unfold rad
+  have := le_abs_self (2 * ((π a : ℕ) : ℤ) - ((Fintype.card V : ℤ) - 1))
+  have := neg_le_abs (2 * ((π a : ℕ) : ℤ) - ((Fintype.card V : ℤ) - 1))
+  have := le_abs_self (2 * ((π b : ℕ) : ℤ) - ((Fintype.card V : ℤ) - 1))
+  have := neg_le_abs (2 * ((π b : ℕ) : ℤ) - ((Fintype.card V : ℤ) - 1))
+  have := le_abs_self (2 * ((π c : ℕ) : ℤ) - ((Fintype.card V : ℤ) - 1))
+  have := neg_le_abs (2 * ((π c : ℕ) : ℤ) - ((Fintype.card V : ℤ) - 1))
+  omega
+
+/-- The upper bound with three leaves: `2·D(π) + 5 ≤ n² + (n-1)(L-2)`. -/
+lemma upper_three (hdeg : ∀ v, 1 ≤ G.degree v) (π : V ≃ Fin (Fintype.card V))
+    (hL : 3 ≤ #(univ.filter fun v => G.degree v = 1)) :
+    2 * (D G π : ℤ) + 5 ≤ (Fintype.card V : ℤ) * Fintype.card V +
+      ((Fintype.card V : ℤ) - 1) * ∑ v, excess G v := by
+  set r := fun v => rad (Fintype.card V) (π v)
+  have hpt : ∀ v, (G.degree v : ℤ) * r v + (if G.degree v = 1 then r v else 0) ≤
+      2 * r v + ((Fintype.card V : ℤ) - 1) * excess G v := by
+    intro v
+    have hr0 := rad_nonneg (Fintype.card V) (π v)
+    have hr1 := rad_le (Fintype.card V) (π v) (π v).isLt
+    have hd := hdeg v
+    unfold excess
+    split_ifs with h1
+    · rw [h1]; push_cast; linarith
+    · have : (2 : ℤ) ≤ G.degree v := by omega
+      nlinarith
+  have hleaf : 5 ≤ ∑ v, (if G.degree v = 1 then r v else 0) + ((Fintype.card V % 2 : ℕ) : ℤ) := by
+    obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ :=
+      Finset.two_lt_card.1 (by omega : 2 < #(univ.filter fun v => G.degree v = 1))
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha hb hc
+    have hsub := Finset.sum_le_sum_of_subset_of_nonneg (f := fun v => if G.degree v = 1 then r v else 0)
+      (Finset.subset_univ {a, b, c}) (fun v _ _ => by split_ifs <;> simp [r, rad_nonneg])
+    rw [Finset.sum_insert (by simp [hab, hac]), Finset.sum_pair hbc] at hsub
+    simp only [ha, hb, hc, ite_true] at hsub
+    have := five_le_rad_add π hab hac hbc
+    simp only [r] at hsub ⊢; linarith
+  have h1 := two_D_le G π
+  have h2 := Finset.sum_le_sum fun v (_ : v ∈ univ) => hpt v
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h2
+  have h3 : ∑ v, r v = ((Fintype.card V * Fintype.card V / 2 : ℕ) : ℤ) := sum_rad π
+  have h4 : (Fintype.card V : ℤ) * Fintype.card V =
+      2 * ((Fintype.card V * Fintype.card V / 2 : ℕ) : ℤ) + ((Fintype.card V % 2 : ℕ) : ℤ) := by
+    have e1 := Nat.div_add_mod (Fintype.card V * Fintype.card V) 2
+    have e2 : Fintype.card V * Fintype.card V % 2 = Fintype.card V % 2 := by
+      rcases Nat.mod_two_eq_zero_or_one (Fintype.card V) with h | h <;> simp [Nat.mul_mod, h]
+    rw [e2] at e1
+    exact_mod_cast e1.symm
+  linarith
+
+/-- Pure arithmetic for the second-place bound. -/
+lemma combine_second (n Dp Ds x : ℤ) (hn : 3 ≤ n) (hx : 1 ≤ x)
+    (hup : 2 * Dp + 5 ≤ n * n + (n - 1) * x) (hlow : n - 1 + x ≤ Ds) :
+    2 * n * Dp ≤ (n * n + n - 6) * Ds := by
+  nlinarith [mul_le_mul_of_nonneg_left hup (by linarith : (0 : ℤ) ≤ n),
+    mul_le_mul_of_nonneg_left hlow (by nlinarith : (0 : ℤ) ≤ n * n + n - 6),
+    mul_nonneg (by linarith : (0 : ℤ) ≤ 2 * n - 6) (by linarith : (0 : ℤ) ≤ x - 1)]
+
+/-- **Second place.** A tree with a vertex of degree `≥ 3` (a tree that is not a path)
+satisfies `2n · D(π) ≤ (n² + n - 6) · D(σ)`, that is,
+`D_max / D_min ≤ (n + 1)/2 - 3/n`. -/
+theorem tree_ratio_le_second (hT : G.IsTree) (h3 : ∃ v, 3 ≤ G.degree v)
+    (π σ : V ≃ Fin (Fintype.card V)) :
+    2 * Fintype.card V * D G π ≤
+      (Fintype.card V * Fintype.card V + Fintype.card V - 6) * D G σ := by
+  obtain ⟨w, hw⟩ := h3
+  have hn : 4 ≤ Fintype.card V := by have := G.degree_lt_card_verts w; omega
+  have hE := hT.card_edgeFinset
+  have hdeg := one_le_degree hT.connected (by omega : 2 ≤ Fintype.card V)
+  have hsum := sum_excess (G := G)
+  have hx1 : 1 ≤ ∑ v, excess G v := by
+    have := Finset.single_le_sum (f := excess G) (fun v _ => excess_nonneg (G := G) (hdeg v))
+      (Finset.mem_univ w)
+    have : 1 ≤ excess G w := by unfold excess; split_ifs <;> omega
+    linarith
+  have hEz : ((#G.edgeFinset : ℕ) : ℤ) + 1 = Fintype.card V := by exact_mod_cast hE
+  have hup := upper_three hdeg π (by omega)
+  have hlow : (Fintype.card V : ℤ) - 1 + ∑ v, excess G v ≤ D G σ := by
+    have h1 := D_ge hT.connected σ
+    have h2 : (#(univ.filter fun v => G.degree v = 1) : ℤ) ≤ #(innerLeaves G σ) + 2 := by
+      exact_mod_cast card_leaves_le (G := G) σ (by omega)
+    omega
+  have h6 : 6 ≤ Fintype.card V * Fintype.card V + Fintype.card V := by nlinarith
+  zify [h6]
+  exact combine_second _ _ _ _ (by exact_mod_cast (by omega : 3 ≤ Fintype.card V)) hx1 hup hlow
+
 end PathRatio

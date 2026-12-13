@@ -14,6 +14,10 @@ give different D; call the smallest D_min and the largest D_max.
 **Conjecture.** Among all trees on n vertices, the path has the largest ratio
 D_max / D_min, namely (⌊n²/2⌋ − 1)/(n − 1), and it is the only tree with that ratio.
 
+The write-up proves this, extends it to all connected graphs, and finds the second
+place: every other graph has ratio at most (n + 1)/2 − 3/n, reached exactly by a path
+with one extra leaf attached next to an inner vertex (with a parity condition for even n).
+
 ## Where the proof comes from
 
 The argument was posted on X by
@@ -27,6 +31,7 @@ the proof formalized in Lean, an exhaustive computation, and a write-up.
 |---|---|
 | For every tree and every two placements π, σ: (n − 1)·D(π) ≤ (⌊n²/2⌋ − 1)·D(σ) | [`tree_ratio_le`](PathRatio.lean#L341) |
 | The inequality is strict if some vertex has degree ≥ 3, that is, if the tree is not a path | [`tree_ratio_lt`](PathRatio.lean#L359) |
+| Second place: if some vertex has degree ≥ 3, then 2n·D(π) ≤ (n² + n − 6)·D(σ), that is, D_max / D_min ≤ (n + 1)/2 − 3/n | [`tree_ratio_le_second`](PathRatio.lean#L451) |
 | Upper bound: every edge is at most the sum of its ends' distances from the centre | [`two_D_le`](PathRatio.lean#L88), [`upper`](PathRatio.lean#L265) |
 | Lower bound: a leaf that is not at either end lies under some edge | [`exists_jump`](PathRatio.lean#L111), [`D_ge`](PathRatio.lean#L177) |
 
@@ -36,19 +41,20 @@ D_max / D_min ≤ (⌊n²/2⌋ − 1)/(n − 1).
 Trees, degrees and edges come from Mathlib. The definitions of edge length and of D
 ([`len`, `D`](PathRatio.lean#L11)) and the two theorem statements are ours, so those are
 the lines to read if you want to judge whether this is the conjecture.
-Both theorems use only the standard axioms `propext`, `Classical.choice`, `Quot.sound`.
+All three theorems use only the standard axioms `propext`, `Classical.choice`, `Quot.sound`.
 
 Not formalized:
 
 - that the path reaches the bound (equation (7) of the paper);
 - that a tree with no vertex of degree ≥ 3 is a path;
-- the extension to graphs with cycles and the "second place" result from the X post.
+- which trees reach the second-place value, and the statements about graphs with cycles
+  (proved in the write-up, checked by computation, not in Lean).
 
 ## Exhaustive check
 
 [`check/`](check) computes D_min and D_max exactly for every tree with up to 16 vertices
 (32,507 trees) and every connected graph with up to 7 vertices. No counterexample; both
-bounds hold for every tree; the second largest ratio is (n + 1)/2 − 3/n, as the X post says.
+bounds hold for every tree; the second largest ratio is (n + 1)/2 − 3/n, reached exactly by the trees the write-up lists.
 
 ## Run it
 
