@@ -3,7 +3,7 @@
 A machine-checked proof of a conjecture of Ferrer-i-Cancho, Gómez-Rodríguez and Esteban
 ([arXiv:2006.14069](https://arxiv.org/abs/2006.14069), page 31, right after equation (40)).
 
-**Write-up:** [paper.pdf](paper.pdf).
+**Write-up:** [paper/paper.pdf](paper/paper.pdf).
 
 ## The statement
 
@@ -29,17 +29,17 @@ the proof formalized in Lean, an exhaustive computation, and a write-up.
 
 | Claim | Lean |
 |---|---|
-| For every tree and every two placements π, σ: (n − 1)·D(π) ≤ (⌊n²/2⌋ − 1)·D(σ) | [`tree_ratio_le`](PathRatio.lean#L341) |
-| The inequality is strict if some vertex has degree ≥ 3, that is, if the tree is not a path | [`tree_ratio_lt`](PathRatio.lean#L359) |
-| Second place: if some vertex has degree ≥ 3, then 2n·D(π) ≤ (n² + n − 6)·D(σ), that is, D_max / D_min ≤ (n + 1)/2 − 3/n | [`tree_ratio_le_second`](PathRatio.lean#L451) |
-| Upper bound: every edge is at most the sum of its ends' distances from the centre | [`two_D_le`](PathRatio.lean#L88), [`upper`](PathRatio.lean#L265) |
-| Lower bound: a leaf that is not at either end lies under some edge | [`exists_jump`](PathRatio.lean#L111), [`D_ge`](PathRatio.lean#L177) |
+| For every tree and every two placements π, σ: (n − 1)·D(π) ≤ (⌊n²/2⌋ − 1)·D(σ) | [`tree_ratio_le`](lean/PathRatio.lean#L341) |
+| The inequality is strict if some vertex has degree ≥ 3, that is, if the tree is not a path | [`tree_ratio_lt`](lean/PathRatio.lean#L359) |
+| Second place: if some vertex has degree ≥ 3, then 2n·D(π) ≤ (n² + n − 6)·D(σ), that is, D_max / D_min ≤ (n + 1)/2 − 3/n | [`tree_ratio_le_second`](lean/PathRatio.lean#L451) |
+| Upper bound: every edge is at most the sum of its ends' distances from the centre | [`two_D_le`](lean/PathRatio.lean#L88), [`upper`](lean/PathRatio.lean#L265) |
+| Lower bound: a leaf that is not at either end lies under some edge | [`exists_jump`](lean/PathRatio.lean#L111), [`D_ge`](lean/PathRatio.lean#L177) |
 
 Taking π as the worst placement and σ as the best one turns the first line into
 D_max / D_min ≤ (⌊n²/2⌋ − 1)/(n − 1).
 
 Trees, degrees and edges come from Mathlib. The definitions of edge length and of D
-([`len`, `D`](PathRatio.lean#L11)) and the two theorem statements are ours, so those are
+([`len`, `D`](lean/PathRatio.lean#L11)) and the two theorem statements are ours, so those are
 the lines to read if you want to judge whether this is the conjecture.
 All three theorems use only the standard axioms `propext`, `Classical.choice`, `Quot.sound`.
 
