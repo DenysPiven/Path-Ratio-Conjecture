@@ -3,7 +3,7 @@
 A machine-checked proof of a conjecture of Ferrer-i-Cancho, Gómez-Rodríguez and Esteban
 ([arXiv:2006.14069](https://arxiv.org/abs/2006.14069), page 31, right after equation (40)).
 
-**Write-up:** [paper.pdf](paper.pdf) (3 pages).
+**Write-up:** [paper.pdf](paper.pdf).
 
 ## The statement
 
@@ -16,9 +16,10 @@ D_max / D_min, namely (⌊n²/2⌋ − 1)/(n − 1), and it is the only tree wit
 
 ## Where the proof comes from
 
-The idea of the argument is not ours. It circulated online in December 2026 as an
-unrefereed two-page sketch, with a request for someone to check it. This repository is
-that check: the proof formalized in Lean, plus an exhaustive computation.
+The argument was posted on X by
+[@ArjanChaudharyy](https://x.com/ArjanChaudharyy/status/2131819730927570990) on
+12 December 2026, with a request for someone to check it. This repository is that check:
+the proof formalized in Lean, an exhaustive computation, and a write-up.
 
 ## What Lean checks
 
@@ -41,13 +42,13 @@ Not formalized:
 
 - that the path reaches the bound (equation (7) of the paper);
 - that a tree with no vertex of degree ≥ 3 is a path;
-- the extension to graphs with cycles and the "second place" result claimed in the same sketch.
+- the extension to graphs with cycles and the "second place" result from the X post.
 
 ## Exhaustive check
 
 [`check/`](check) computes D_min and D_max exactly for every tree with up to 16 vertices
 (32,507 trees) and every connected graph with up to 7 vertices. No counterexample; both
-bounds hold for every tree; the second largest ratio is (n + 1)/2 − 3/n, as the sketch claims.
+bounds hold for every tree; the second largest ratio is (n + 1)/2 − 3/n, as the X post says.
 
 ## Run it
 
